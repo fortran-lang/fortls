@@ -51,6 +51,19 @@ def test_end_scopes_semicolon():
     assert not ast.end_errors
 
 
+def test_fixed_form_comment_with_semicolon():
+    """A `;` in a fixed format comment does not expose the comment to the parser"""
+    file_path = test_dir / "parse" / "fixed_form_comment_semicolon.f"
+    file = FortranFile(str(file_path))
+    err_str, _ = file.load_from_disk()
+    assert err_str is None
+    ast = file.parse()
+    assert not ast.end_errors
+    assert [scope.name for scope in ast.scope_list] == ["foo"]
+    # the semicolon of a genuine multi statement line still splits it
+    assert [child.name for child in ast.scope_list[0].get_children()] == ["a", "b"]
+
+
 def test_weird_parser_bug():
     file_path = test_dir / "parse" / "mixed" / "preproc_and_normal_syntax.F90"
     file = FortranFile(str(file_path))
