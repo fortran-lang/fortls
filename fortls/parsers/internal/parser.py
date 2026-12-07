@@ -1320,6 +1320,13 @@ class FortranFile:
                 line_no = idx
                 line_no_end = line_no
                 continue
+            # A comment line carries no code. The trailing comment search below
+            # only looks for `!`, so in fixed format it leaves the first column
+            # marker in place and the `;` split then drops it, handing the text
+            # of the comment to the parser. Fragments of a `;` split are not
+            # full lines and have no marker to look for.
+            if get_full and self.COMMENT_LINE_MATCH.match(line):
+                continue
             # Handle preprocessing regions
             do_skip = False
             for pp_reg in pp_skips:
