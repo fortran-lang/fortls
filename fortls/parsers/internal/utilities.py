@@ -87,7 +87,8 @@ def get_use_tree(
                     use_dict_mod.rename_map = merged_rename
                     use_dict[use_stmnt.mod_name] = use_dict_mod
             else:
-                use_dict[use_stmnt.mod_name] = Use(use_stmnt.mod_name)
+                use_dict_mod = Use(use_stmnt.mod_name)
+                use_dict[use_stmnt.mod_name] = use_dict_mod
             # Skip if we have already visited module with the same only list
             if old_len == len(use_dict_mod.only_list):
                 continue
