@@ -137,6 +137,19 @@ def test_use_ordering():
     assert results[1]["diagnostics"] == []
 
 
+def test_use_reexport_ordering():
+    string = write_rpc_request(1, "initialize", {"rootPath": str(test_dir)})
+    # Test that a plain USE after an ONLY: import of the same module still
+    # sees names the module re-exports (issue #568)
+    file_path = str(test_dir / "diag" / "test_use_reexport_ordering.f90")
+    string += write_rpc_notification(
+        "textDocument/didOpen", {"textDocument": {"uri": file_path}}
+    )
+    errcode, results = run_request(string)
+    assert errcode == 0
+    assert results[1]["diagnostics"] == []
+
+
 def test_where():
     string = write_rpc_request(1, "initialize", {"rootPath": str(test_dir)})
     # Test where blocks

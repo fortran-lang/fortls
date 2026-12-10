@@ -119,3 +119,34 @@ def test_mixed_quotes_in_parenthesised_strings():
         "#ASSOC1",
     ]
     assert [child.name for child in assoc.get_children()] == ["a", "b"]
+
+
+class _FakeScope:
+    """Minimal stand-in for a Fortran scope as used by get_use_tree."""
+
+    def __init__(self, fqsn, use):
+        self.FQSN = fqsn
+        self.use = use
+
+
+def test_get_use_tree_plain_use_after_only():
+    """A plain USE after an ONLY: import must widen the module's ONLY list."""
+    from fortls.parsers.internal.use import Use
+    from fortls.parsers.internal.utilities import get_use_tree
+
+    inner = _FakeScope("inner", [])
+    umbrella = _FakeScope("umbrella", [Use("inner")])
+    limited = _FakeScope("limited", [Use("umbrella", only_list={"a_t"})])
+    user = _FakeScope("user", [Use("limited"), Use("umbrella")])
+    obj_tree = {
+        "inner": [inner],
+        "umbrella": [umbrella],
+        "limited": [limited],
+        "user": [user],
+    }
+
+    use_dict = get_use_tree(user, {}, obj_tree)
+
+    # The plain USE of umbrella re-visits it, so inner is no longer restricted
+    # to the names limited imported.
+    assert use_dict["inner"].only_list == set()

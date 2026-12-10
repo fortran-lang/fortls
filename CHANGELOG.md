@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- Fixed names re-exported by a module being missing after a plain `USE` of it
+  that follows an `ONLY:` import of the same module
+  ([#568](https://github.com/fortran-lang/fortls/issues/568))
 - Fixed missing registered capability for `textDocument/documentHighlight`
   ([#421](https://github.com/fortran-lang/fortls/issues/421s))
 - Fixed crash at initialization when a glob in `source_dirs` or `include_dirs`
