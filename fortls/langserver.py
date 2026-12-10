@@ -1717,7 +1717,15 @@ class LangServer:
         # Get filenames
         file_list = []
         for src_dir in self.source_dirs:
-            for f in os.listdir(src_dir):
+            # A source directory can be unreadable (e.g. a glob matched a
+            # directory without read permission); skip it instead of aborting
+            # the whole workspace initialization
+            try:
+                dir_entries = os.listdir(src_dir)
+            except OSError as err:
+                log.warning("Skipping unreadable source directory %s: %s", src_dir, err)
+                continue
+            for f in dir_entries:
                 p = os.path.join(src_dir, f)
                 # Process only files
                 if not os.path.isfile(p):
