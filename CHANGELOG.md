@@ -11,6 +11,8 @@
   ([#536](https://github.com/fortran-lang/fortls/issues/536))
 - Fixed declarations and `ASSOCIATE` blocks being dropped when a string inside
   parentheses contained the other quote character, e.g. `len("don't")`
+- Fixed expansion of function-like macros used several times on a line or
+  followed by parentheses, and of macros using the `##` operator
 
 ## 3.2.2
 

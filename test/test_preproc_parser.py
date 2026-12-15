@@ -36,3 +36,35 @@ def test_pp_macro_expansion():
     ]
     output, _, _, _ = preprocess_file(lines)
     assert output == ref
+
+
+def test_pp_function_macro_argument_boundaries():
+    lines = [
+        "#define F(x) f_x(x)",
+        "#define ADD(a,b) (a + b)",
+        "i = F(1) + F(2)",
+        "j = F(1)(2)",
+        "k = ADD(g(1, 2),h(p(3), 4))",
+    ]
+    output, _, _, _ = preprocess_file(lines)
+    assert output[2:] == [
+        "i = f_x(1) + f_x(2)",
+        "j = f_x(1)(2)",
+        "k = (g(1, 2) + h(p(3), 4))",
+    ]
+
+
+def test_pp_function_macro_token_pasting():
+    lines = [
+        "#define PREFIX(name) lib_##name",
+        "#define JOIN(a,b) a ## _ ## b",
+        "USE mod, ONLY : PREFIX(init), PREFIX(finalize)",
+        "SUBROUTINE PREFIX(init)()",
+        "CALL JOIN(foo,bar)()",
+    ]
+    output, _, _, _ = preprocess_file(lines)
+    assert output[2:] == [
+        "USE mod, ONLY : lib_init, lib_finalize",
+        "SUBROUTINE lib_init()",
+        "CALL foo_bar()",
+    ]
