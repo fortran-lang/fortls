@@ -2087,10 +2087,17 @@ def preprocess_file(
     def expand_func_macro(def_name: str, def_value: tuple[str, str]):
         def_args, sub = def_value
         def_args = def_args.split(",")
-        regex = re.compile(rf"\b{def_name}\s*\({','.join(['(.*)']*len(def_args))}\)")
+        parens = r"\([^()]*\)"
+        for _ in range(3):
+            parens = rf"\((?:[^()]|{parens})*\)"
+        arg_regex = rf"((?:[^(),]|{parens})*)"
+        regex = re.compile(
+            rf"\b{def_name}\s*\({','.join([arg_regex] * len(def_args))}\)"
+        )
 
         for i, arg in enumerate(def_args, start=1):
             sub = re.sub(rf"\b({arg.strip()})\b", rf"\\{i}", sub)
+        sub = re.sub(r"\s*##\s*", "", sub)
 
         return regex, sub
 

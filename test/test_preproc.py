@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from setup_tests import run_request, test_dir, write_rpc_request
+from setup_tests import path_to_uri, run_request, test_dir, write_rpc_request
 
 
 def test_hover():
@@ -74,3 +74,28 @@ def test_hover():
     )
     assert len(ref_results) == len(results) - 1
     check_return(results[1:], ref_results)
+
+
+def test_definition_func_macro():
+    def def_req(file_path: str, ln: int, col: int) -> str:
+        return write_rpc_request(
+            1,
+            "textDocument/definition",
+            {
+                "textDocument": {"uri": str(file_path)},
+                "position": {"line": ln, "character": col},
+            },
+        )
+
+    root_dir = test_dir / "pp"
+    file_path = root_dir / "preproc_func_macro.F90"
+    string = write_rpc_request(1, "initialize", {"rootPath": str(root_dir)})
+    string += def_req(file_path, 14, 10)  # call lib_init()
+    string += def_req(file_path, 15, 10)  # call lib_finalize()
+    config = str(root_dir / ".pp_conf.json")
+    errcode, results = run_request(string, ["--config", config])
+    assert errcode == 0
+    assert len(results) == 3
+    for result, line in zip(results[1:], (5, 7)):
+        assert result["uri"] == path_to_uri(str(file_path))
+        assert result["range"]["start"]["line"] == line
