@@ -559,12 +559,10 @@ def read_mod_def(line: str):
 
     name = mod_match.group(1)
     if name.lower() == "procedure":
-        trailing_line = line[mod_match.end(1) :]
-        pro_names = []
-        line_split = trailing_line.split(",")
-        for name in line_split:
-            pro_names.append(name.strip().lower())
-        return "int_pro", pro_names
+        trailing_line = line[mod_match.end(1) :].lstrip()
+        if trailing_line.startswith("::"):
+            trailing_line = trailing_line[2:]
+        return "int_pro", [name.strip().lower() for name in trailing_line.split(",")]
     # Check for submodule definition
     trailing_line = line[mod_match.start(1) :]
     # module procedure

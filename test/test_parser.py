@@ -1,7 +1,13 @@
 import pytest
 from setup_tests import test_dir
 
-from fortls.parsers.internal.parser import FortranFile
+from fortls.parsers.internal.parser import FortranFile, read_mod_def
+
+
+@pytest.mark.parametrize("separator", [" ", " :: ", "::", " ::"])
+def test_module_procedure_names(separator):
+    result = read_mod_def(f"module procedure{separator}X, y, z")
+    assert result == ("int_pro", ["x", "y", "z"])
 
 
 def test_line_continuations():
