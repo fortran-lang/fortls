@@ -11,6 +11,8 @@
   ([#536](https://github.com/fortran-lang/fortls/issues/536))
 - Fixed declarations and `ASSOCIATE` blocks being dropped when a string inside
   parentheses contained the other quote character, e.g. `len("don't")`
+- Fixed names in an `IMPORT` statement followed by a trailing comment being
+  reported as not imported in the interface
 
 ## 3.2.2
 

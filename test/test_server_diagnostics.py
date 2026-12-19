@@ -339,6 +339,18 @@ def test_import():
     ]
 
 
+def test_import_trailing_comment():
+    """IMPORT statements followed by a comment must still import their names."""
+    string = write_rpc_request(1, "initialize", {"rootPath": str(test_dir)})
+    file_path = str(test_dir / "diag" / "test_import_comment.f90")
+    string += write_rpc_notification(
+        "textDocument/didOpen", {"textDocument": {"uri": file_path}}
+    )
+    errcode, results = run_request(string)
+    assert errcode == 0
+    assert results[1]["diagnostics"] == []
+
+
 def test_variable():
     string = write_rpc_request(1, "initialize", {"rootPath": str(test_dir)})
     # Test module procedure in submodules importing scopes
