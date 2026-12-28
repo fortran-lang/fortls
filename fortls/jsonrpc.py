@@ -14,7 +14,11 @@ def path_from_uri(uri: str) -> str:
     if not uri.startswith("file://"):
         return os.path.abspath(uri)
     if os.name == "nt":
-        _, path = uri.split("file:///", 1)
+        path = uri[len("file://") :]
+        if path.startswith("/"):
+            path = path[1:]  # Drive path, or a legacy file://///server/share URI.
+        else:
+            path = "//" + path  # Restore the UNC authority before resolving.
     else:
         _, path = uri.split("file://", 1)
     return str(Path(unquote(path)).resolve())
@@ -23,7 +27,10 @@ def path_from_uri(uri: str) -> str:
 def path_to_uri(path: str) -> str:
     # Convert path to file uri (add html like head part)
     if os.name == "nt":
-        return "file:///" + quote(path.replace("\\", "/"))
+        path = path.replace("\\", "/")
+        if path.startswith("//") and not path.startswith(("//?/", "//./")):
+            return "file:" + quote(path)
+        return "file:///" + quote(path)
     else:
         return "file://" + quote(path)
 
