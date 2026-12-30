@@ -59,5 +59,6 @@ end function fun7
 real function foobar(val1, &
                      val2) &
               result(val4)
+!! Documentation for foobar
 integer, intent(in) :: val1, val2
 end function foobar
