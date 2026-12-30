@@ -308,6 +308,7 @@ def test_hover_functions():
     string += hover_req(file_path, 46, 11)
     string += hover_req(file_path, 51, 11)
     string += hover_req(file_path, 55, 11)
+    string += hover_req(file_path, 58, 15)
     errcode, results = run_request(string, fortls_args=["--sort_keywords"])
     assert errcode == 0
 
@@ -362,6 +363,14 @@ FUNCTION fun7() RESULT(val)
         """```fortran90
 TYPE(c_ptr) FUNCTION c_loc(x) RESULT(c_loc)
 ```""",
+        """```fortran90
+FUNCTION foobar(val1, val2) RESULT(val4)
+ INTEGER, INTENT(IN) :: val1
+ INTEGER, INTENT(IN) :: val2
+ REAL :: val4
+```
+-----
+Documentation for foobar""",
     ]
     validate_hover(results, ref_results)
 

@@ -119,3 +119,22 @@ def test_mixed_quotes_in_parenthesised_strings():
         "#ASSOC1",
     ]
     assert [child.name for child in assoc.get_children()] == ["a", "b"]
+
+
+def test_typed_function_docs():
+    file = FortranFile()
+    file.set_contents(
+        [
+            "real function f() result(r)",
+            "  !! Function docs",
+            "end function",
+            "function g() result(v)",
+            "  real :: v",
+            "  !! Result docs",
+            "end function",
+        ]
+    )
+    ast = file.parse()
+    assert ast.scope_list[0].doc_str == "Function docs"
+    assert ast.variable_list[0].doc_str is None
+    assert ast.variable_list[1].doc_str == "Result docs"
