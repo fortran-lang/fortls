@@ -75,3 +75,22 @@ def test_references_ignore_comments_on_use_import():
             [str(file_path), 5, 23, 35],
         ),
     )
+
+
+def test_references_skip_keyword_arg_name():
+    root = test_dir / "rename"
+    file_path = root / "test_rename_keyword_arg.f90"
+    string = write_rpc_request(1, "initialize", {"rootPath": str(root)})
+    string += ref_req(file_path, 11, 21)
+    errcode, results = run_request(string, ["-n", "1"])
+    assert errcode == 0
+    validate_refs(
+        results[1],
+        (
+            [str(file_path), 10, 19, 20],
+            [str(file_path), 12, 19, 20],
+            [str(file_path), 16, 12, 13],
+            [str(file_path), 16, 17, 18],
+            [str(file_path), 16, 29, 30],
+        ),
+    )
