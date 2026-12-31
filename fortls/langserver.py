@@ -69,6 +69,46 @@ from fortls.version import __version__
 TYPE_DEF_REGEX = re.compile(r"[ ]*(TYPE|CLASS)[ ]*\([a-z0-9_ ]*$", re.I)
 
 
+def is_keyword_arg_name(line: str, start: int, end: int) -> bool:
+    """Check whether line[start:end] is a keyword argument name."""
+    if not re.match(r"\s*=(?![=>])", line[end:]):
+        return False
+    depth = 0
+    quote = None
+    for i in range(start - 1, -1, -1):
+        char = line[i]
+        if quote is not None:
+            if char == quote:
+                quote = None
+            continue
+        if char in ("'", '"'):
+            quote = char
+            continue
+        if char == ")":
+            depth += 1
+        elif char == "(":
+            if depth > 0:
+                depth -= 1
+                continue
+            match = re.search(r"(\w+)\s*$", line[:i])
+            if match is None:
+                return False
+            name = match.group(1).lower()
+            before = line[: match.start(1)]
+            if name in ("parameter", "data") and re.search(
+                r"(?:^|;)\s*(?:\d+\s+)?$", before
+            ):
+                return False
+            if name == "concurrent" and re.search(r"\bdo\s*$", before, re.I):
+                return False
+            if name == "forall" and not re.search(
+                r"(?:\bcall\s+|[=(,%]\s*)$", before, re.I
+            ):
+                return False
+            return True
+    return False
+
+
 class LangServer:
     def __init__(self, conn, settings: dict):
         self.conn: JSONRPC2Connection = conn
@@ -961,7 +1001,7 @@ class LangServer:
         # Search through all files
         def_name: str = def_obj.name.lower()
         def_fqsn: str = def_obj.FQSN
-        NAME_REGEX = re.compile(rf"(?:\W|^)({def_name})(?:\W|$)", re.I)
+        NAME_REGEX = re.compile(rf"(?<!\w)({def_name})(?!\w)", re.I)
         if file_obj is None:
             file_set = self.workspace.items()
         else:
@@ -982,6 +1022,8 @@ class LangServer:
                 if (line == "") or (line[0] == "#"):
                     continue
                 for match in NAME_REGEX.finditer(line):
+                    if is_keyword_arg_name(line, match.start(1), match.end(1)):
+                        continue
                     var_def = self.get_definition(file_obj, i, match.start(1) + 1)
                     if var_def is None:
                         continue

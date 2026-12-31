@@ -199,3 +199,42 @@ def test_rename_skip_intrinsic():
     errcode, results = run_request(string, ["-n", "1"])
     # FIXME: to be implemented
     assert errcode == 0
+
+
+def test_rename_keyword_arg():
+    """Test renaming variables that share a name with a keyword argument"""
+    root = test_dir / "rename"
+    string = write_rpc_request(1, "initialize", {"rootPath": str(root)})
+    file_path = root / "test_rename_keyword_arg.f90"
+    string += rename_request("k", file_path, 10, 19)
+    string += rename_request("k", file_path, 10, 22)
+    string += rename_request("k", file_path, 10, 28)
+    errcode, results = run_request(string, ["-n", "1"])
+    assert errcode == 0
+    uri = path_to_uri(str(file_path))
+
+    ref_n = [
+        create("k", 10, 19, 10, 20),
+        create("k", 12, 19, 12, 20),
+        create("k", 16, 12, 16, 13),
+        create("k", 16, 17, 16, 18),
+        create("k", 16, 29, 16, 30),
+    ]
+    check_rename_response(results[1]["changes"], {uri: ref_n})
+    assert len(results[1]["changes"][uri]) == len(ref_n)
+
+    ref_size = [
+        create("k", 10, 22, 10, 26),
+        create("k", 13, 31, 13, 35),
+    ]
+    check_rename_response(results[2]["changes"], {uri: ref_size})
+    assert len(results[2]["changes"][uri]) == len(ref_size)
+
+    ref_i = [
+        create("k", 10, 28, 10, 29),
+        create("k", 14, 20, 14, 21),
+        create("k", 14, 24, 14, 25),
+        create("k", 15, 17, 15, 18),
+    ]
+    check_rename_response(results[3]["changes"], {uri: ref_i})
+    assert len(results[3]["changes"][uri]) == len(ref_i)
