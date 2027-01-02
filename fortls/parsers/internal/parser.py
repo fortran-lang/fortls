@@ -669,7 +669,7 @@ def read_imp_stmt(line: str) -> tuple[Literal["import"], Import] | None:
     # import, only: a, b, c
     # import :: a, b, c
     # import a, b, c
-    trailing_line = line[import_match.end(0) - 1 :].lower()
+    trailing_line = line[import_match.end(0) - 1 :].lower().split("!")[0]
     import_list = {import_obj.strip() for import_obj in trailing_line.split(",")}
     return "import", Import("#import", ImportTypes.ONLY, import_list)
 
